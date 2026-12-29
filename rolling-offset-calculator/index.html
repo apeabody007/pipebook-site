@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rolling Offset Calculator — PipeBook Pipefitter Calculator</title>
+<meta name="description" content="Free rolling offset calculator for pipefitters. Enter rise, roll, and fitting angle to get true offset, travel, run, and optional ASME B16.9 elbow take-off cut length in decimal inches and nearest 1/16″.">
+<link rel="canonical" href="https://pipebook.app/rolling-offset-calculator/">
+<meta property="og:title" content="Rolling Offset Calculator — PipeBook Pipefitter Calculator">
+<meta property="og:description" content="Free rolling offset calculator: rise, roll, true offset, travel, run, and ASME B16.9 take-off cut length. Decimal inches and nearest 1/16″.">
+<meta property="og:url" content="https://pipebook.app/rolling-offset-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://pipebook.app/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="PipeBook">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Rolling Offset Calculator — PipeBook Pipefitter Calculator">
+<meta name="twitter:description" content="Free rolling offset calculator: rise, roll, true offset, travel, run, and ASME B16.9 take-off cut length. Decimal inches and nearest 1/16″.">
+<meta name="twitter:image" content="https://pipebook.app/og-image.png">
+<link rel="icon" href="../icon.png">
+<link rel="apple-touch-icon" href="../icon.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Rolling Offset Calculator",
+      "url": "https://pipebook.app/rolling-offset-calculator/",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "description": "Free rolling offset calculator for pipefitters. Rise, roll, fitting angle, true offset, travel, run, and optional ASME B16.9 elbow take-off.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "publisher": {
+        "@type": "Person",
+        "name": "Aaron Peabody",
+        "url": "https://aaronpeabody.dev"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do you calculate a rolling offset?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "True offset is the hypotenuse of the rise and roll: sqrt(rise² + roll²). Travel equals true offset divided by sin(angle). Run equals true offset divided by tan(angle). For 45° fittings the travel multiplier is 1.4142."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the 45 degree rolling offset multiplier?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The travel multiplier is 1 / sin(angle). For 45° it is 1.4142, for 22.5° it is 2.6131, for 30° it is 2.000, and for 60° it is 1.1547."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How is elbow take-off deducted from travel?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Cut length is travel minus two take-offs. A 45° long-radius elbow is a factory fitting, so its take-off is the ASME B16.9 table value, for example 3 3/4 inches for NPS 6. Any other angle is a fitting cut from a 90° elbow, and its take-off is R × tan(angle / 2), where R is the 90° center-to-end."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<style>
+  :root {
+    color-scheme: light dark;
+    --navy: #173A5B;
+    --accent: #1E4E79;
+    --link: #2C6296;
+    --bg: #fff;
+    --fg: #1c1c1e;
+    --muted: #5c5f66;
+    --card: #f5f6f8;
+    --line: #e3e5e9;
+    --warn: #9b2c2c;
+    --warn-bg: #fdecec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #000; --fg: #f2f2f7; --muted: #a1a4ab;
+      --card: #16181c; --line: #2a2d33; --link: #6BA6DC;
+      --warn: #ff8a80; --warn-bg: #2a1414;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    margin: 0; background: var(--bg); color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 20px; }
+  a { color: var(--link); }
+  header { background: var(--navy); color: #fff; padding: 28px 0 26px; }
+  .topnav { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+  .topnav a { color: #d6e6f5; text-decoration: none; font-size: 15px; }
+  header h1 { margin: 0; font-size: 28px; letter-spacing: -0.4px; line-height: 1.2; }
+  header p { margin: 8px 0 0; font-size: 16px; opacity: .86; line-height: 1.45; }
+  h2 { font-size: 20px; margin: 36px 0 10px; }
+  h3 { font-size: 16px; margin: 0 0 10px; }
+  p, li { font-size: 17px; line-height: 1.55; }
+  .lead { color: var(--muted); }
+
+  form, .panel, .results, .cta-card, .faq details {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  }
+  form { padding: 18px; margin-top: 22px; }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 560px) { .fields { grid-template-columns: 1fr; } }
+  label.field { display: block; }
+  label.field span, .legend {
+    display: block; font-size: 13px; letter-spacing: .4px; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 6px; font-weight: 600;
+  }
+  input[type="text"], input[type="number"], select {
+    width: 100%; font: inherit; font-size: 18px; padding: 12px 12px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--fg);
+  }
+  .hint { display: block; margin-top: 5px; font-size: 13px; color: var(--muted); }
+  .angles { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .angles button, .radii button {
+    appearance: none; border: 1px solid var(--line); background: var(--bg); color: var(--fg);
+    font: inherit; font-weight: 650; font-size: 16px; padding: 11px 14px; border-radius: 10px;
+    min-width: 72px; cursor: pointer;
+  }
+  .angles button[aria-pressed="true"], .radii button[aria-pressed="true"] {
+    background: var(--navy); color: #fff; border-color: var(--navy);
+  }
+  .custom { margin-top: 12px; max-width: 220px; }
+  .takeoff { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .toggle { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; }
+  .toggle input { width: 20px; height: 20px; }
+  .takeoff-fields { display: none; margin-top: 14px; }
+  .takeoff-fields.on { display: block; }
+  .radii { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .error { color: var(--warn); font-size: 14px; margin: 10px 0 0; }
+
+  .results { margin-top: 16px; padding: 8px 0; }
+  .row {
+    display: grid; grid-template-columns: 1fr auto; gap: 8px 16px;
+    padding: 12px 18px; border-bottom: 1px solid var(--line);
+  }
+  .row:last-child { border-bottom: 0; }
+  .row .k { font-size: 15px; color: var(--muted); }
+  .row .sub { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .row .v { text-align: right; font-variant-numeric: tabular-nums; }
+  .row .frac { display: block; font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
+  .row .dec { display: block; font-size: 14px; color: var(--muted); margin-top: 2px; }
+  .warn {
+    margin: 12px 18px 14px; padding: 10px 12px; border-radius: 10px;
+    background: var(--warn-bg); color: var(--warn); font-size: 15px; line-height: 1.4;
+  }
+
+  .panel { padding: 16px; margin-top: 16px; overflow: hidden; }
+  .diagram { width: 100%; height: auto; display: block; }
+  .mult { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  .mult th, .mult td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); font-size: 15.5px; }
+  .mult th { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .4px; }
+  .faq details { padding: 12px 16px; margin: 8px 0; }
+  .faq summary { cursor: pointer; font-weight: 650; font-size: 16px; }
+  .faq p { margin: 8px 0 4px; font-size: 16px; }
+
+  .cta-card { padding: 20px; margin: 28px 0 8px; }
+  .cta {
+    display: inline-block; margin-top: 12px; background: var(--navy); color: #fff;
+    font-weight: 700; font-size: 17px; padding: 13px 22px; border-radius: 12px;
+    text-decoration: none;
+  }
+  .note { border-left: 3px solid var(--accent); padding-left: 16px; margin: 16px 0; color: var(--muted); }
+  footer { padding: 28px 0 48px; font-size: 14px; color: var(--muted); }
+  footer nav a { margin-right: 16px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <nav class="topnav">
+      <a href="../">← PipeBook</a>
+      <a href="https://apps.apple.com/us/app/pipebook-pipefitter-calculator/id6795305963">App Store</a>
+    </nav>
+    <h1>Rolling Offset Calculator</h1>
+    <p>Rise, roll, fitting angle, travel, run, and optional elbow take-off. Free, in the browser, no account.</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <form id="calc" novalidate>
+    <div class="fields">
+      <label class="field">
+        <span>Rise (set)</span>
+        <input id="rise" name="rise" type="text" inputmode="decimal" autocomplete="off" placeholder='12 or 12 3/8' value="12">
+        <small class="hint">Vertical offset, inches. Decimals or fractions.</small>
+      </label>
+      <label class="field">
+        <span>Roll</span>
+        <input id="roll" name="roll" type="text" inputmode="decimal" autocomplete="off" placeholder='9 or 9 1/2' value="9">
+        <small class="hint">Horizontal offset, inches.</small>
+      </label>
+    </div>
+
+    <div class="legend" style="margin-top:16px">Fitting angle</div>
+    <div class="angles" role="group" aria-label="Fitting angle">
+      <button type="button" data-angle="45" aria-pressed="true">45°</button>
+      <button type="button" data-angle="22.5" aria-pressed="false">22.5°</button>
+      <button type="button" data-angle="60" aria-pressed="false">60°</button>
+      <button type="button" data-angle="30" aria-pressed="false">30°</button>
+      <button type="button" data-angle="custom" aria-pressed="false">Custom</button>
+    </div>
+    <label class="field custom" id="customWrap" hidden>
+      <span>Custom angle</span>
+      <input id="customAngle" type="text" inputmode="decimal" autocomplete="off" placeholder="1–89">
+      <small class="hint">Degrees, from 1° to 89°.</small>
+    </label>
+
+    <div class="takeoff">
+      <label class="toggle">
+        <input id="useTakeoff" type="checkbox">
+        Deduct elbow take-off for cut length
+      </label>
+      <div class="takeoff-fields" id="takeoffFields">
+        <div class="fields">
+          <label class="field">
+            <span>Pipe size (NPS)</span>
+            <select id="nps"></select>
+          </label>
+          <div>
+            <div class="legend">Radius</div>
+            <div class="radii" role="group" aria-label="Elbow radius">
+              <button type="button" data-radius="LR" aria-pressed="true">Long Radius 1.5D</button>
+              <button type="button" data-radius="SR" aria-pressed="false">Short Radius 1D</button>
+            </div>
+          </div>
+        </div>
+        <small class="hint" id="radiusHint">ASME B16.9 center-to-end. 45° long-radius uses the factory elbow take-off. Short-radius elbows start at NPS 1.</small>
+      </div>
+    </div>
+    <p class="error" id="error" hidden></p>
+  </form>
+
+  <section class="results" aria-live="polite" aria-label="Calculator results">
+    <div class="row"><div class="k">True offset<span class="sub">√(Rise² + Roll²)</span></div><div class="v"><span class="frac" id="trueFrac">—</span><span class="dec" id="trueDec"></span></div></div>
+    <div class="row"><div class="k">Travel<span class="sub" id="travelSub">True offset ÷ sin(angle)</span></div><div class="v"><span class="frac" id="travelFrac">—</span><span class="dec" id="travelDec"></span></div></div>
+    <div class="row"><div class="k">Run<span class="sub">True offset ÷ tan(angle)</span></div><div class="v"><span class="frac" id="runFrac">—</span><span class="dec" id="runDec"></span></div></div>
+    <div class="row" id="takeoffRow" hidden><div class="k">Elbow take-off<span class="sub" id="takeoffSub">ASME B16.9 long-radius 45° elbow</span></div><div class="v"><span class="frac" id="takeoffFrac">—</span><span class="dec" id="takeoffDec"></span></div></div>
+    <div class="row" id="cutRow" hidden><div class="k">Cut length<span class="sub">Travel − 2 × take-off</span></div><div class="v"><span class="frac" id="cutFrac">—</span><span class="dec" id="cutDec"></span></div></div>
+    <p class="warn" id="cutWarn" hidden>Cut length is zero or negative. The offset is too short for these fittings — use a smaller angle, a smaller take-off, or a longer travel.</p>
+  </section>
+
+  <section class="panel">
+    <h2 style="margin-top:0">Rolling offset diagram</h2>
+    <svg class="diagram" viewBox="0 0 640 340" role="img" aria-labelledby="diagramTitle diagramDesc">
+      <title id="diagramTitle">Rolling offset diagram showing rise, roll, true offset, run, and travel</title>
+      <desc id="diagramDesc">End view of rise and roll forming the true offset, and side view of run and travel between two fittings.</desc>
+      <rect x="0" y="0" width="640" height="340" fill="none"/>
+      <text x="24" y="28" fill="currentColor" font-size="14" font-family="system-ui, sans-serif">End view</text>
+      <line x1="70" y1="250" x2="230" y2="250" stroke="#2C6296" stroke-width="3"/>
+      <line x1="70" y1="250" x2="70" y2="90" stroke="#2C6296" stroke-width="3"/>
+      <line x1="70" y1="90" x2="230" y2="250" stroke="#173A5B" stroke-width="4"/>
+      <circle cx="70" cy="250" r="5" fill="#173A5B"/>
+      <circle cx="70" cy="90" r="5" fill="#173A5B"/>
+      <circle cx="230" cy="250" r="5" fill="#173A5B"/>
+      <text x="138" y="274" fill="currentColor" font-size="14" text-anchor="middle" font-family="system-ui, sans-serif">Roll</text>
+      <text x="42" y="176" fill="currentColor" font-size="14" text-anchor="middle" font-family="system-ui, sans-serif">Rise</text>
+      <text x="168" y="158" fill="currentColor" font-size="14" font-family="system-ui, sans-serif">True offset</text>
+
+      <text x="340" y="28" fill="currentColor" font-size="14" font-family="system-ui, sans-serif">Side view</text>
+      <line x1="340" y1="250" x2="470" y2="250" stroke="#2C6296" stroke-width="3"/>
+      <line x1="470" y1="250" x2="560" y2="120" stroke="#173A5B" stroke-width="4"/>
+      <line x1="560" y1="120" x2="620" y2="120" stroke="#2C6296" stroke-width="3"/>
+      <circle cx="470" cy="250" r="5" fill="#173A5B"/>
+      <circle cx="560" cy="120" r="5" fill="#173A5B"/>
+      <text x="400" y="274" fill="currentColor" font-size="14" text-anchor="middle" font-family="system-ui, sans-serif">Run</text>
+      <text x="538" y="198" fill="currentColor" font-size="14" font-family="system-ui, sans-serif">Travel</text>
+      <text x="24" y="318" fill="currentColor" font-size="13" font-family="system-ui, sans-serif">Travel is center-to-center. Cut length subtracts two elbow take-offs when a pipe size is selected.</text>
+    </svg>
+  </section>
+
+  <h2>Rolling offset formula</h2>
+  <p class="lead">A rolling offset changes elevation and direction at the same time. Measure rise and roll, then solve the right triangle before you pick the fitting angle.</p>
+  <ul>
+    <li><strong>True offset</strong> = √(Rise² + Roll²)</li>
+    <li><strong>Travel</strong> = True offset ÷ sin(angle) = True offset × (1 ÷ sin(angle))</li>
+    <li><strong>Run</strong> = True offset ÷ tan(angle)</li>
+    <li><strong>Take-off, 45° long radius</strong> = the ASME B16.9 45° elbow center-to-end, from the table</li>
+    <li><strong>Take-off, any other angle</strong> = R × tan(angle ÷ 2) for a fitting cut from a 90°, with the 90° center-to-end as R</li>
+    <li><strong>Cut length</strong> = Travel − 2 × take-off</li>
+  </ul>
+  <p>Example: Rise 12″, Roll 9″, 45° fittings. True offset = 15″. Travel = 15 × 1.4142 = 21.213″ (21 3/16″). Run = 15″.</p>
+
+  <h2>Common travel multipliers</h2>
+  <p class="lead">Multiply true offset by the travel multiplier, or divide by sin(angle). These are the field constants fitters keep on a tape.</p>
+  <table class="mult">
+    <thead><tr><th>Fitting angle</th><th>Travel multiplier</th><th>1 ÷ sin(angle)</th></tr></thead>
+    <tbody>
+      <tr><td>22.5°</td><td>2.613</td><td>2.6131</td></tr>
+      <tr><td>30°</td><td>2.000</td><td>2.0000</td></tr>
+      <tr><td>45°</td><td>1.414</td><td>1.4142</td></tr>
+      <tr><td>60°</td><td>1.155</td><td>1.1547</td></tr>
+    </tbody>
+  </table>
+
+  <h2>ASME B16.9 take-off notes</h2>
+  <p>For 45° long-radius elbows this calculator uses the ASME B16.9 45° center-to-end from the table. On small pipe that is well over what the tan formula gives: a 2″ 45 takes off 1 3/8″, not 1 1/4″. For every other angle it treats the fitting as cut from a 90° and computes R × tan(angle ÷ 2), with the 90° center-to-end as R. Long-radius 90s are 1.5 × NPS from NPS 1¼ up; short-radius 90s equal NPS and start at NPS 1. The elbow values are the same ones PipeBook ships, each checked against two published sources.</p>
+  <div class="note">This page is a field aid. Confirm every cut against the governing standard, the fitting in your hand, and your welder’s gap. PipeBook on iPhone also subtracts the root gap you choose.</div>
+
+  <h2>Questions</h2>
+  <div class="faq">
+    <details>
+      <summary>How do you calculate a rolling offset?</summary>
+      <p>True offset is √(Rise² + Roll²). Travel is true offset ÷ sin(angle). Run is true offset ÷ tan(angle). For 45° fittings the travel multiplier is 1.4142.</p>
+    </details>
+    <details>
+      <summary>What is the 45 degree rolling offset multiplier?</summary>
+      <p>The travel multiplier is 1 ÷ sin(angle). For 45° it is 1.4142, for 22.5° it is 2.6131, for 30° it is 2.000, and for 60° it is 1.1547.</p>
+    </details>
+    <details>
+      <summary>How is elbow take-off deducted from travel?</summary>
+      <p>Cut length is travel minus two take-offs. A 45° long-radius elbow is a factory fitting, so its take-off is the ASME B16.9 table value, for example 3 3/4″ for NPS 6. Any other angle is a fitting cut from a 90° elbow, and its take-off is R × tan(angle ÷ 2), where R is the 90° center-to-end.</p>
+    </details>
+  </div>
+
+  <aside class="cta-card">
+    <h2 style="margin-top:0">Need this on the jobsite with no signal?</h2>
+    <p>PipeBook Pipefitter Calculator is $12.99 one-time on the App Store. It works offline and includes full offset calculators, B16.9 fitting take-offs, and ASME B16.5 150#–600# flange bolt-up tables.</p>
+    <a class="cta" href="https://apps.apple.com/us/app/pipebook-pipefitter-calculator/id6795305963">Get PipeBook on the App&nbsp;Store</a>
+  </aside>
+
+</main>
+
+<footer class="wrap">
+  <nav>
+    <a href="../">PipeBook</a>
+    <a href="../support/">Support</a>
+    <a href="../privacy/">Privacy policy</a>
+    <a href="../terms/">Terms of use</a>
+  </nav>
+  <p>Built in the U.S.A. by <a href="https://aaronpeabody.dev">Aaron Peabody</a>.</p>
+</footer>
+
+<script>
+(function () {
+  // ASME B16.9 center-to-end, the same verified values PipeBook ships.
+  // LR and SR are 90° elbows; T45 is the factory long-radius 45° elbow.
+  var LR = {
+    "0.5": 1.5, "0.75": 1.125, "1": 1.5, "1.25": 1.875, "1.5": 2.25, "2": 3,
+    "2.5": 3.75, "3": 4.5, "3.5": 5.25, "4": 6, "5": 7.5, "6": 9,
+    "8": 12, "10": 15, "12": 18, "14": 21, "16": 24, "18": 27,
+    "20": 30, "22": 33, "24": 36
+  };
+  var T45 = {
+    "0.5": 0.625, "0.75": 0.4375, "1": 0.875, "1.25": 1, "1.5": 1.125, "2": 1.375,
+    "2.5": 1.75, "3": 2, "3.5": 2.25, "4": 2.5, "5": 3.125, "6": 3.75,
+    "8": 5, "10": 6.25, "12": 7.5, "14": 8.75, "16": 10, "18": 11.25,
+    "20": 12.5, "22": 13.5, "24": 15
+  };
+  var SR = {
+    "1": 1, "1.25": 1.25, "1.5": 1.5, "2": 2, "2.5": 2.5, "3": 3,
+    "3.5": 3.5, "4": 4, "5": 5, "6": 6, "8": 8, "10": 10,
+    "12": 12, "14": 14, "16": 16, "18": 18, "20": 20, "24": 24
+  };
+  var NPS_LABELS = [
+    ["0.5", '1/2"'], ["0.75", '3/4"'], ["1", '1"'], ["1.25", '1-1/4"'],
+    ["1.5", '1-1/2"'], ["2", '2"'], ["2.5", '2-1/2"'], ["3", '3"'],
+    ["3.5", '3-1/2"'], ["4", '4"'], ["5", '5"'], ["6", '6"'], ["8", '8"'],
+    ["10", '10"'], ["12", '12"'], ["14", '14"'], ["16", '16"'], ["18", '18"'],
+    ["20", '20"'], ["22", '22"'], ["24", '24"']
+  ];
+
+  var state = { angle: 45, custom: false, radius: "LR" };
+
+  var riseEl = document.getElementById("rise");
+  var rollEl = document.getElementById("roll");
+  var customWrap = document.getElementById("customWrap");
+  var customAngle = document.getElementById("customAngle");
+  var useTakeoff = document.getElementById("useTakeoff");
+  var takeoffFields = document.getElementById("takeoffFields");
+  var npsEl = document.getElementById("nps");
+  var errorEl = document.getElementById("error");
+  var cutWarn = document.getElementById("cutWarn");
+
+  NPS_LABELS.forEach(function (pair) {
+    var opt = document.createElement("option");
+    opt.value = pair[0];
+    opt.textContent = pair[1];
+    if (pair[0] === "6") opt.selected = true;
+    npsEl.appendChild(opt);
+  });
+
+  function parseInches(raw) {
+    if (raw == null) return null;
+    var s = String(raw).trim().toLowerCase()
+      .replace(/["″]/g, "")
+      .replace(/\b(inches|inch|in)\b/g, "")
+      .replace(/-/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!s) return null;
+    var mixed = s.match(/^(-?\d+(?:\.\d+)?)\s+(\d+)\s*\/\s*(\d+(?:\.\d+)?)$/);
+    if (mixed) {
+      var whole = parseFloat(mixed[1]);
+      var num = parseFloat(mixed[2]);
+      var den = parseFloat(mixed[3]);
+      if (!den) return null;
+      var frac = num / den;
+      return whole < 0 ? whole - frac : whole + frac;
+    }
+    var only = s.match(/^(-?\d+)\s*\/\s*(\d+(?:\.\d+)?)$/);
+    if (only) {
+      var d = parseFloat(only[2]);
+      if (!d) return null;
+      return parseFloat(only[1]) / d;
+    }
+    if (!/^-?\d+(\.\d+)?$/.test(s)) return null;
+    var n = Number(s);
+    return Number.isFinite(n) ? n : null;
+  }
+
+  function gcd(a, b) {
+    a = Math.abs(a); b = Math.abs(b);
+    while (b) { var t = b; b = a % b; a = t; }
+    return a || 1;
+  }
+
+  function formatFraction(inches) {
+    var sign = inches < 0 ? "-" : "";
+    var sixteenths = Math.round(Math.abs(inches) * 16);
+    var whole = Math.floor(sixteenths / 16);
+    var rem = sixteenths % 16;
+    if (rem === 0) return sign + whole + '"';
+    var g = gcd(rem, 16);
+    var frac = (rem / g) + "/" + (16 / g);
+    if (whole === 0) return sign + frac + '"';
+    return sign + whole + " " + frac + '"';
+  }
+
+  function formatDecimal(inches) {
+    return inches.toFixed(3) + '"';
+  }
+
+  function setResult(prefix, value) {
+    document.getElementById(prefix + "Frac").textContent = formatFraction(value);
+    document.getElementById(prefix + "Dec").textContent = formatDecimal(value);
+  }
+
+  function clearResult(prefix) {
+    document.getElementById(prefix + "Frac").textContent = "—";
+    document.getElementById(prefix + "Dec").textContent = "";
+  }
+
+  function currentAngle() {
+    if (!state.custom) return state.angle;
+    var n = Number(String(customAngle.value).trim());
+    return Number.isFinite(n) ? n : NaN;
+  }
+
+  function showError(msg) {
+    errorEl.hidden = !msg;
+    errorEl.textContent = msg || "";
+  }
+
+  function calculate() {
+    var rise = parseInches(riseEl.value);
+    var roll = parseInches(rollEl.value);
+    var angle = currentAngle();
+    var takeoffOn = useTakeoff.checked;
+
+    document.getElementById("takeoffRow").hidden = !takeoffOn;
+    document.getElementById("cutRow").hidden = !takeoffOn;
+    cutWarn.hidden = true;
+
+    if (rise == null || roll == null) {
+      showError("Enter rise and roll as decimal inches or a fraction such as 12 3/8.");
+      ["true", "travel", "run", "takeoff", "cut"].forEach(clearResult);
+      return;
+    }
+    if (rise < 0 || roll < 0) {
+      showError("Rise and roll must be zero or greater.");
+      ["true", "travel", "run", "takeoff", "cut"].forEach(clearResult);
+      return;
+    }
+    if (!(angle >= 1 && angle <= 89)) {
+      showError("Fitting angle must be between 1° and 89°.");
+      ["true", "travel", "run", "takeoff", "cut"].forEach(clearResult);
+      return;
+    }
+
+    var rad = angle * Math.PI / 180;
+    var trueOffset = Math.sqrt(rise * rise + roll * roll);
+    var multiplier = 1 / Math.sin(rad);
+    var travel = trueOffset / Math.sin(rad);
+    var run = trueOffset / Math.tan(rad);
+
+    document.getElementById("travelSub").textContent =
+      "True offset ÷ sin(angle) · multiplier " + multiplier.toFixed(4);
+
+    setResult("true", trueOffset);
+    setResult("travel", travel);
+    setResult("run", run);
+    showError("");
+
+    if (!takeoffOn) return;
+
+    var nps = npsEl.value;
+    var table = state.radius === "SR" ? SR : LR;
+    var R = table[nps];
+    if (R == null) {
+      showError("No short-radius elbow is listed for that size. Choose long radius or another size.");
+      clearResult("takeoff");
+      clearResult("cut");
+      return;
+    }
+
+    // A 45° long-radius elbow is a factory fitting with its own B16.9 take-off.
+    // Every other case is a fitting cut from a 90°, so it is computed.
+    var factory45 = angle === 45 && state.radius === "LR" && T45[nps] != null;
+    var takeoff = factory45 ? T45[nps] : R * Math.tan(rad / 2);
+    var cut = travel - 2 * takeoff;
+    document.getElementById("takeoffSub").textContent = factory45
+      ? "ASME B16.9 long-radius 45° elbow"
+      : "Cut from a 90°: R × tan(angle ÷ 2) · R = " + formatFraction(R) + " (" + state.radius + ")";
+    setResult("takeoff", takeoff);
+    setResult("cut", cut);
+    cutWarn.hidden = cut > 0;
+  }
+
+  document.querySelectorAll(".angles button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll(".angles button").forEach(function (b) {
+        b.setAttribute("aria-pressed", "false");
+      });
+      btn.setAttribute("aria-pressed", "true");
+      if (btn.dataset.angle === "custom") {
+        state.custom = true;
+        customWrap.hidden = false;
+        customAngle.focus();
+      } else {
+        state.custom = false;
+        state.angle = Number(btn.dataset.angle);
+        customWrap.hidden = true;
+      }
+      calculate();
+    });
+  });
+
+  document.querySelectorAll(".radii button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll(".radii button").forEach(function (b) {
+        b.setAttribute("aria-pressed", "false");
+      });
+      btn.setAttribute("aria-pressed", "true");
+      state.radius = btn.dataset.radius;
+      calculate();
+    });
+  });
+
+  useTakeoff.addEventListener("change", function () {
+    takeoffFields.classList.toggle("on", useTakeoff.checked);
+    calculate();
+  });
+
+  ["input", "change"].forEach(function (evt) {
+    riseEl.addEventListener(evt, calculate);
+    rollEl.addEventListener(evt, calculate);
+    customAngle.addEventListener(evt, calculate);
+    npsEl.addEventListener(evt, calculate);
+  });
+
+  calculate();
+
+  window.PipeBookOffset = {
+    parseInches: parseInches,
+    formatFraction: formatFraction,
+    LR: LR,
+    T45: T45,
+    SR: SR
+  };
+})();
+</script>
+</body>
+</html>

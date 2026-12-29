@@ -3,10 +3,43 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PipeBook — Pipefitter Reference</title>
-<meta name="description" content="The pipefitter's pocket reference and field calculator. Buy it once, use it forever, no signal required.">
+<title>PipeBook — Pipefitter Calculator &amp; Reference for iPhone</title>
+<meta name="description" content="PipeBook is a pipefitter calculator and field reference for iPhone. Rolling offsets, fitting take-offs, pipe schedules, and ASME B16.5 flange bolt-up tables for 150#–600#. $12.99 one-time, works offline.">
+<link rel="canonical" href="https://pipebook.app/">
+<meta property="og:title" content="PipeBook — Pipefitter Calculator &amp; Reference for iPhone">
+<meta property="og:description" content="Rolling offsets, fitting take-offs, pipe schedules, and ASME B16.5 flange bolt-up tables for 150#–600#. $12.99 one-time, works offline.">
+<meta property="og:url" content="https://pipebook.app/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://pipebook.app/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="PipeBook">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="PipeBook — Pipefitter Calculator &amp; Reference for iPhone">
+<meta name="twitter:description" content="Rolling offsets, fitting take-offs, pipe schedules, and ASME B16.5 flange bolt-up tables for 150#–600#. $12.99 one-time, works offline.">
+<meta name="twitter:image" content="https://pipebook.app/og-image.png">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "PipeBook Pipefitter Calculator",
+  "operatingSystem": "iOS",
+  "applicationCategory": "UtilitiesApplication",
+  "description": "Pipefitter calculator and field reference for iPhone. Rolling offsets, fitting take-offs, pipe schedules, and ASME B16.5 flange bolt-up tables for 150#–600#. Works offline.",
+  "url": "https://pipebook.app/",
+  "downloadUrl": "https://apps.apple.com/us/app/pipebook-pipefitter-calculator/id6795305963",
+  "installUrl": "https://apps.apple.com/us/app/pipebook-pipefitter-calculator/id6795305963",
+  "image": "https://pipebook.app/icon.png",
+  "offers": {
+    "@type": "Offer",
+    "price": "12.99",
+    "priceCurrency": "USD",
+    "url": "https://apps.apple.com/us/app/pipebook-pipefitter-calculator/id6795305963"
+  }
+}
+</script>
 <style>
   :root {
     color-scheme: light dark;
@@ -47,6 +80,8 @@
     text-decoration: none;
   }
   .price { margin: 14px 0 0; font-size: 15px; opacity: .82; }
+  .hero-link { margin: 16px 0 0; font-size: 15px; }
+  .hero-link a { color: #d6e6f5; }
 
   /* stats */
   .stats { display: flex; flex-wrap: wrap; gap: 12px; margin: 34px 0 0; }
@@ -60,6 +95,14 @@
   h2 { font-size: 20px; margin: 42px 0 10px; }
   p, li { font-size: 17px; line-height: 1.55; }
   .lead { color: var(--muted); }
+
+  .tool {
+    display: block; background: var(--card); border: 1px solid var(--line);
+    border-radius: 12px; padding: 16px 18px; text-decoration: none; color: inherit;
+    margin-top: 14px;
+  }
+  .tool strong { display: block; font-size: 17px; color: var(--fg); }
+  .tool span { display: block; font-size: 15px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
 
   /* feature grid */
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
@@ -111,12 +154,13 @@
       <img src="icon.png" alt="PipeBook icon — flange face">
       <div>
         <h1>PipeBook</h1>
-        <p>The pipefitter's pocket reference &amp; field calculator</p>
+        <p>Pipefitter calculator &amp; pocket reference for iPhone</p>
       </div>
     </div>
     <p class="pitch">Buy it once. Works with no signal.<br>Never loses features.</p>
     <a class="cta" href="https://apps.apple.com/us/app/pipebook-pipefitter-calculator/id6795305963">Download on the App&nbsp;Store</a>
     <p class="price">$12.99 one-time · no subscription · no ads · no account</p>
+    <p class="hero-link"><a href="rolling-offset-calculator/">Free rolling offset calculator →</a></p>
   </div>
 </header>
 
@@ -127,6 +171,13 @@
     <div class="stat"><b>174/183</b><span>fitting takeoffs verified</span></div>
     <div class="stat"><b>836/836</b><span>flange &amp; bolt-up values verified</span></div>
   </div>
+
+  <h2>Free rolling offset calculator</h2>
+  <p class="lead">Work a rolling offset in the browser: rise, roll, true offset, travel, run, and optional ASME B16.9 elbow take-off. Results in decimal inches and nearest 1/16″.</p>
+  <a class="tool" href="rolling-offset-calculator/">
+    <strong>Open the rolling offset calculator</strong>
+    <span>45°, 22.5°, 60°, 30°, or a custom fitting angle. No account, no download.</span>
+  </a>
 
   <h2>A look at it</h2>
   <div class="shots">
@@ -173,6 +224,7 @@
     <div>
       <p>On a computer? Scan with your phone's camera.</p>
       <nav>
+        <a href="rolling-offset-calculator/">Rolling offset calculator</a>
         <a href="support/">Support</a>
         <a href="privacy/">Privacy policy</a>
         <a href="terms/">Terms of use</a>
