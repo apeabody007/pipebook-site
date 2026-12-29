@@ -20,26 +20,6 @@
 <meta name="twitter:image" content="https://pipebook.app/og-image.png">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "PipeBook Pipefitter Calculator",
-  "operatingSystem": "iOS",
-  "applicationCategory": "UtilitiesApplication",
-  "description": "Pipefitter calculator and field reference for iPhone. Rolling offsets, fitting take-offs, pipe schedules, and ASME B16.5 flange bolt-up tables for 150#–600#. Works offline.",
-  "url": "https://pipebook.app/",
-  "downloadUrl": "https://apps.apple.com/us/app/pipebook-pipefitter-calculator/id6795305963",
-  "installUrl": "https://apps.apple.com/us/app/pipebook-pipefitter-calculator/id6795305963",
-  "image": "https://pipebook.app/icon.png",
-  "offers": {
-    "@type": "Offer",
-    "price": "12.99",
-    "priceCurrency": "USD",
-    "url": "https://apps.apple.com/us/app/pipebook-pipefitter-calculator/id6795305963"
-  }
-}
-</script>
 <style>
   :root {
     color-scheme: light dark;
@@ -143,8 +123,73 @@
   .bottom div { flex: 1 1 240px; }
   .bottom p { margin: 0 0 6px; font-size: 15px; color: var(--muted); }
   nav a { margin-right: 18px; font-size: 15px; }
-  footer { padding: 30px 0 52px; font-size: 14px; color: var(--muted); }
+  footer.wrap { padding: 30px 24px 52px; font-size: 14px; color: var(--muted); }
+  footer a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+  }
+  footer a:hover, footer a:focus-visible { color: var(--link); }
 </style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://pipebook.app/#website",
+      "name": "PipeBook",
+      "url": "https://pipebook.app/",
+      "description": "Pipefitter calculator and field reference for iPhone. Rolling offsets, fitting take-offs, pipe schedules, and ASME B16.5 flange bolt-up tables for 150#–600#. Works offline.",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://aaronpeabody.dev/#person"
+      },
+      "author": {
+        "@id": "https://aaronpeabody.dev/#person"
+      },
+      "creator": {
+        "@id": "https://aaronpeabody.dev/#person"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://pipebook.app/#app",
+      "name": "PipeBook Pipefitter Calculator",
+      "url": "https://pipebook.app/",
+      "description": "Pipefitter calculator and field reference for iPhone. Rolling offsets, fitting take-offs, pipe schedules, and ASME B16.5 flange bolt-up tables for 150#–600#. Works offline.",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "iOS",
+      "image": "https://pipebook.app/icon.png",
+      "downloadUrl": "https://apps.apple.com/us/app/pipebook-pipefitter-calculator/id6795305963",
+      "offers": {
+        "@type": "Offer",
+        "price": "12.99",
+        "priceCurrency": "USD",
+        "url": "https://apps.apple.com/us/app/pipebook-pipefitter-calculator/id6795305963"
+      },
+      "author": {
+        "@id": "https://aaronpeabody.dev/#person"
+      },
+      "creator": {
+        "@id": "https://aaronpeabody.dev/#person"
+      },
+      "installUrl": "https://apps.apple.com/us/app/pipebook-pipefitter-calculator/id6795305963"
+    },
+    {
+      "@type": "Person",
+      "@id": "https://aaronpeabody.dev/#person",
+      "name": "Aaron Peabody",
+      "url": "https://aaronpeabody.dev",
+      "sameAs": [
+        "https://github.com/apeabody007",
+        "https://x.com/callme_Peabody"
+      ]
+    }
+  ]
+}
+</script>
 </head>
 <body>
 
@@ -234,7 +279,7 @@
 
 </main>
 
-<footer class="wrap">Built in the U.S.A. by <a href="https://aaronpeabody.dev">Aaron Peabody</a>, one developer who answers email.</footer>
+<footer class="wrap">Built in the U.S.A. by <a href="https://aaronpeabody.dev" rel="author">Aaron Peabody</a>, one developer who answers email.</footer>
 
 </body>
 </html>
